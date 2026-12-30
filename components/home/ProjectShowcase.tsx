@@ -124,7 +124,7 @@ export function ProjectShowcase() {
       data-nav-section="/#projects"
       className="relative bg-petrol text-white"
     >
-      <div className="work-slider isolate flex h-svh min-h-[max(100svh,46rem)] flex-col overflow-clip bg-petrol lg:min-h-[max(100svh,40rem)]">
+      <div className="work-slider relative isolate flex h-svh min-h-[max(100svh,46rem)] flex-col overflow-clip bg-petrol lg:min-h-[max(100svh,40rem)]">
         {/* Photographs. The timer grows each waiting card to fill the section. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           {slides.map(({ slug, image, label, lines }, index) => {

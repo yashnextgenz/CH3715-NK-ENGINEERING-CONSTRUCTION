@@ -62,16 +62,19 @@ export function WorkingProcess() {
                   sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 92vw"
                   className="-z-20 object-cover"
                 />
-                {/* Soft blur under the text, fading out into the clear photo. */}
+                {/* Soft blur under the text, fading out into the clear photo. It is a
+                    tiny copy scaled up: a live blur here is slow while scrolling. */}
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-0 -z-10 backdrop-blur-md",
+                    "absolute inset-0 -z-10",
                     isOpen
                       ? "[mask-image:linear-gradient(to_top,black_55%,transparent_80%)]"
                       : "[mask-image:linear-gradient(to_top,black_28%,transparent_55%)]",
                   )}
-                />
+                >
+                  <Image src={photo.src} alt="" fill sizes="32px" className="object-cover" />
+                </div>
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 bg-gradient-to-t from-petrol via-petrol/55 via-40% to-transparent to-70%"
@@ -127,7 +130,7 @@ export function WorkingProcess() {
                 <div className="mt-4 flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="grid min-h-[44px] place-items-center bg-white/20 px-4 font-display text-sm font-semibold backdrop-blur-md"
+                    className="grid min-h-[44px] place-items-center bg-white/20 px-4 font-display text-sm font-semibold"
                   >
                     0{index + 1}
                   </span>

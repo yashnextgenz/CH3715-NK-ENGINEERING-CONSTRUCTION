@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useMotionStrength } from "@/components/ui/useMotionStrength";
 import { images } from "@/data/images";
 import { prefersLightPage } from "@/lib/device";
+import { scrollRest } from "@/lib/scrollRest";
 import { cn } from "@/lib/utils";
 import type { About3DScene } from "./about3DScene";
 
@@ -30,8 +31,11 @@ export function About3DCanvas() {
       try {
         if (prefersLightPage()) throw new Error("Saving data");
         const { createAbout3DScene } = await import("./about3DScene");
+        // Setting up takes a moment, so do it while the visitor is reading.
+        await scrollRest(4000);
         if (cancelled) return;
-        const scene = createAbout3DScene(canvas!, { still });
+        const scene = await createAbout3DScene(canvas!, { still });
+        if (cancelled) return scene.dispose();
         sceneRef.current = scene;
         scene.setActive(visible);
         await scene.ready;
@@ -47,12 +51,17 @@ export function About3DCanvas() {
         near.disconnect();
         void load();
       },
-      { rootMargin: "700px" },
+      // About two screens early, so it is ready before anyone reaches it.
+      { rootMargin: "200% 0px" },
     );
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sceneRef.current?.setActive(visible);
-    });
+    // Rests while only a sliver shows, leaving the next section the graphics card.
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sceneRef.current?.setActive(visible);
+      },
+      { rootMargin: "-15% 0px" },
+    );
     near.observe(canvas);
     visibility.observe(canvas);
 
