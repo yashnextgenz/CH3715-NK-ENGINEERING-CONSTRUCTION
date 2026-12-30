@@ -28,6 +28,13 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Phones held sideways: too short for the portrait layouts of pinned sections. */
+@custom-variant sideways {
+  @media (max-width: 63.99rem) and (max-height: 33.99rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -153,6 +160,16 @@
 }
 
 
+
+/* Widens the touch area of a text link without moving anything around it. */
+@utility tap {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.625rem 0;
+  }
+}
 
 @utility link-line {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
@@ -300,6 +317,11 @@
 /* Hero: tall enough to scrub the build while the stage stays pinned. */
 .hero-track {
   height: max(100svh, 38rem);
+}
+@media (max-width: 63.99rem) and (max-height: 33.99rem) and (orientation: landscape) {
+  .hero-track {
+    height: max(100svh, 20rem);
+  }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hero-track {
@@ -462,7 +484,9 @@
 /* Commitments. Scrolling sets --open (photograph grown), --shown (details in)
    and --at (which commitment is in place); everything else follows from them. */
 .pinned {
-  --lead: 1.25rem;
+  /* Matches the page edge set by .shell. */
+  --lead: clamp(1.25rem, 5vw, 5rem);
+  --split: 42%;
   --step: 84vw;
   --side: 12%;
   --ends: 31%;
@@ -473,6 +497,12 @@
     --step: 38vw;
     --side: 33.5%;
     --ends: 25%;
+  }
+}
+@media (max-width: 63.99rem) and (max-height: 33.99rem) and (orientation: landscape) {
+  .pinned {
+    --split: 38%;
+    --step: 60vw;
   }
 }
 .pinned-photo {

@@ -56,7 +56,7 @@ function AboutPill() {
   return (
     <div className="flex items-center gap-3 bg-petrol/85 py-2.5 pr-3 pl-5 text-sm text-white shadow-soft backdrop-blur-sm">
       <span className="hidden text-white/75 sm:inline">Our commitments</span>
-      <Link href="/about" className="group inline-flex items-center gap-2 font-medium">
+      <Link href="/about" className="group tap inline-flex items-center gap-2 font-medium">
         <span className="link-line pb-0.5">About our practice</span>
         <span className="grid size-7 place-items-center bg-sage text-petrol">
           <ArrowRight aria-hidden="true" className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -127,7 +127,7 @@ function PinnedCommitments() {
       </div>
 
       <motion.div
-        className="pinned sticky top-0 h-svh min-h-[34rem] overflow-hidden"
+        className="pinned sticky top-0 h-svh min-h-[34rem] sideways:min-h-80 overflow-hidden"
         style={{ "--open": open, "--at": at, "--shown": shown } as unknown as CSSProperties}
       >
         <div aria-hidden="true">
@@ -152,7 +152,7 @@ function PinnedCommitments() {
           </p>
 
           <div className="pinned-details absolute inset-0 text-white">
-            <ol className="pinned-row absolute bottom-[calc(58%+1.75rem)] flex">
+            <ol className="pinned-row absolute bottom-[calc(100%-var(--split)+1.75rem)] flex sideways:bottom-[calc(100%-var(--split)+1rem)]">
               {commitments.map(({ title }, index) => (
                 <li
                   key={title}
@@ -164,10 +164,10 @@ function PinnedCommitments() {
               ))}
             </ol>
 
-            <span className="pinned-rule absolute top-[42%] left-0 h-px w-full bg-white/30" />
+            <span className="pinned-rule absolute top-[var(--split)] left-0 h-px w-full bg-white/30" />
             <span className="absolute top-0 right-[7%] h-full w-px bg-white/20" />
 
-            <div className="absolute top-[calc(42%+1.1rem)] left-5 h-4 overflow-hidden font-display text-sm leading-4 tabular-nums lg:left-[2.5%]">
+            <div className="absolute top-[calc(var(--split)+1.1rem)] left-[var(--lead)] h-4 overflow-hidden font-display text-sm leading-4 tabular-nums lg:left-[2.5%]">
               <div className="pinned-count">
                 {commitments.map(({ title }, index) => (
                   <span key={title} className="block h-4">
@@ -176,16 +176,16 @@ function PinnedCommitments() {
                 ))}
               </div>
             </div>
-            <p className="eyebrow absolute top-[calc(42%+1.25rem)] right-[calc(7%+1rem)] text-white/90">
+            <p className="eyebrow absolute top-[calc(var(--split)+1.25rem)] right-[calc(7%+1rem)] text-white/90">
               Commitments
             </p>
 
-            <div className="absolute top-[calc(42%+4rem)] left-[var(--lead)] w-[min(74vw,25rem)] lg:left-[calc(var(--lead)+var(--step))]">
+            <div className="absolute top-[calc(var(--split)+4rem)] left-[var(--lead)] w-[min(74vw,25rem)] sideways:top-[calc(var(--split)+2.5rem)] sideways:w-[min(80vw,34rem)] lg:left-[calc(var(--lead)+var(--step))]">
               {commitments.map(({ title, text }, index) => (
                 <p
                   key={title}
                   style={{ "--i": index } as CSSProperties}
-                  className="pinned-text absolute inset-x-0 top-0 text-[1.0625rem] leading-relaxed text-white"
+                  className="pinned-text absolute inset-x-0 top-0 text-[1.0625rem] leading-relaxed text-white sideways:text-base sideways:leading-normal"
                 >
                   {text}
                 </p>
@@ -194,7 +194,7 @@ function PinnedCommitments() {
           </div>
         </div>
 
-        <div className="absolute bottom-6 left-5 w-max lg:left-1/2 lg:-translate-x-1/2">
+        <div className="absolute bottom-6 left-[var(--lead)] w-max sideways:bottom-4 lg:left-1/2 lg:-translate-x-1/2">
           <AboutPill />
         </div>
       </motion.div>

@@ -113,7 +113,7 @@ export default function ContactPage() {
             <div className="mt-6 border-t border-white/12 pt-5">
               <SmartLink
                 href={mapHref}
-                className="group inline-flex items-center gap-2 text-sm font-medium text-sage transition-colors hover:text-white"
+                className="group tap inline-flex items-center gap-2 text-sm font-medium text-sage transition-colors hover:text-white"
               >
                 <span className="link-line pb-0.5">Open in Google Maps</span>
                 <ArrowUpRight

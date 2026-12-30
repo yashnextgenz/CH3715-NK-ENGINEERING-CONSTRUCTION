@@ -38,19 +38,19 @@ export function AboutPreview() {
             </p>
           </MaskReveal>
           <dl className="mt-7 grid grid-cols-3 gap-4 border-y border-white/20 py-5">
-            <div>
+            <div className="flex flex-col justify-between">
               <dt className="text-xs uppercase tracking-wider text-white/70">Core Divisions</dt>
               <dd className="mt-1 font-display text-2xl font-semibold text-white">
                 <CountUp to={4} />
               </dd>
             </div>
-            <div>
+            <div className="flex flex-col justify-between">
               <dt className="text-xs uppercase tracking-wider text-white/70">Project Phases</dt>
               <dd className="mt-1 font-display text-2xl font-semibold text-white">
                 <CountUp to={processSteps.length} />
               </dd>
             </div>
-            <div>
+            <div className="flex flex-col justify-between">
               <dt className="text-xs uppercase tracking-wider text-white/70">Quality Focus</dt>
               <dd className="mt-1 font-display text-2xl font-semibold text-sage">
                 <CountUp to={100} suffix="%" />
@@ -61,7 +61,7 @@ export function AboutPreview() {
             <EnquiryPill />
           </div>
           <p className="mt-6">
-            <Link href="/about" className="link-line pb-0.5 font-medium text-sage">
+            <Link href="/about" className="link-line tap pb-0.5 font-medium text-sage">
               Discover Our Company
             </Link>
           </p>
