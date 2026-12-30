@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "nk-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "-p", "3715"], "port": 3715 },
+    { "name": "nk-prod", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start", "--", "-p", "3716"], "port": 3716 }
+  ]
+}
