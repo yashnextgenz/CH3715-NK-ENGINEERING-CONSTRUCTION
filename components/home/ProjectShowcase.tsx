@@ -112,9 +112,10 @@ export function ProjectShowcase() {
     <section
       ref={sectionRef}
       aria-labelledby="work-title"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      // Mouse and keyboard only: a tap would otherwise leave it paused for good.
+      onPointerEnter={(event) => event.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={(event) => event.target.matches(":focus-visible") && setPaused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
@@ -214,7 +215,7 @@ export function ProjectShowcase() {
               </div>
               <Link
                 href="/projects"
-                className="link-line pointer-events-auto shrink-0 text-sm font-medium text-sage"
+                className="link-line tap pointer-events-auto shrink-0 text-sm font-medium text-sage"
               >
                 View all projects
               </Link>

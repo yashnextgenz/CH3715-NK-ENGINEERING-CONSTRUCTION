@@ -6,7 +6,7 @@ import { SmartLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 
 const linkClass =
-  "link-line inline py-1 text-white/85 transition-colors hover:text-white";
+  "link-line tap inline py-1 text-white/85 transition-colors hover:text-white";
 
 export function Footer() {
   const { address } = site;
@@ -30,7 +30,7 @@ export function Footer() {
 
           <nav aria-label="Footer" className="lg:col-span-2">
             <h2 className="label text-white/75">Company</h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 space-y-4.5 lg:space-y-3">
               {navigation.map(({ label, href }) => (
                 <li key={href}>
                   <Link href={href} className={linkClass}>
@@ -43,7 +43,7 @@ export function Footer() {
 
           <nav aria-label="Services" className="lg:col-span-3">
             <h2 className="label text-white/75">Services</h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 space-y-4.5 lg:space-y-3">
               {services.map(({ slug, title }) => (
                 <li key={slug}>
                   <Link href={`/services#${slug}`} className={linkClass}>
@@ -56,7 +56,7 @@ export function Footer() {
 
           <div className="lg:col-span-3">
             <h2 className="label text-white/75">Contact</h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 space-y-4.5 lg:space-y-3">
               {[
                 { href: telHref, text: site.phone.display },
                 { href: whatsappHref(), text: "Chat on WhatsApp" },
@@ -89,7 +89,7 @@ export function Footer() {
             Photographs are illustrative and do not show completed projects
             unless stated.
           </p>
-          <Link href="/privacy-policy" className="link-line self-start text-white/85">
+          <Link href="/privacy-policy" className="link-line tap self-start text-white/85">
             Privacy Policy
           </Link>
         </div>

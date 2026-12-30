@@ -724,7 +724,8 @@ export async function createBuildScene(
   function place(p: number, jx = 0, jy = 0, lensX = 0, lensY = 0) {
     const { w, h } = size;
     // Match the CSS breakpoint, which counts the scrollbar.
-    const wide = window.innerWidth >= 1024;
+    // Phones held sideways frame the building beside the words, like a desktop.
+    const wide = window.innerWidth >= 1024 || (h < 544 && w > h);
     const aspect = w / h;
     const t = smooth(p);
     const yaw = -0.62 + t * 1.12 + now.yaw;
