@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { useInView } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -43,7 +43,6 @@ type Move = {
   covered: number[];
   /** Slides that must change place at once instead of gliding there. */
   jumps: number[];
-  back: boolean;
   moving: boolean;
 };
 
@@ -58,30 +57,24 @@ function buildOrder(target: number, total: number) {
   return Array.from({ length: total }, (_, i) => (target + i) % total);
 }
 
-/** Full-screen scroll-driven showcase. Scrolling grows each waiting card to fill the section. */
+/** Full-screen showcase that rotates through the slides on a timer. Hovering or focusing it pauses the rotation. */
 export function ProjectShowcase() {
-  const track = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const still = useMotionStrength() === 0;
-  const [{ order, covered, jumps, back, moving }, setMove] = useState<Move>({
+  // Keeps the timer from running while the section is scrolled out of view.
+  const inView = useInView(sectionRef, { amount: 0.3 });
+  const [paused, setPaused] = useState(false);
+  const [{ order, covered, jumps, moving }, setMove] = useState<Move>({
     order: slides.map((_, index) => index),
     covered: [],
     jumps: [],
-    back: false,
     moving: false,
   });
   const active = order[0] ?? 0;
   const slide = slides[active] ?? slides[0];
   const several = slides.length > 1;
-
-  const { scrollYProgress } = useScroll({
-    target: track,
-    offset: ["start start", "end end"],
-  });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 28,
-    restDelta: 0.001,
-  });
+  // Paused while a visitor points at or focuses the section, or it is off screen.
+  const timerPaused = paused || !inView;
 
   useEffect(() => {
     if (!moving) return;
@@ -92,63 +85,47 @@ export function ProjectShowcase() {
     return () => clearTimeout(timer);
   }, [moving, active]);
 
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    if (!several || still) return;
-    const clamped = Math.max(0, Math.min(1, value));
-    const target = Math.max(
-      0,
-      Math.min(slides.length - 1, Math.floor(clamped * slides.length)),
-    );
+  /**
+   * Moves on to the next slide. Called when the timer bar below finishes
+   * filling (its animation duration is the slide interval, set in globals.css).
+   */
+  function advance() {
     setMove((move) => {
       const current = move.order[0];
-      if (current === undefined || target === current) return move;
+      if (current === undefined) return move;
+      const target = (current + 1) % slides.length;
       const next = buildOrder(target, slides.length);
-      const goingBack = target < current;
-      // Still full from a move that has not finished, when scrolling is quick.
+      // Still full from a move that has not finished, if the timer landed mid-glide.
       const stillFull = move.moving ? move.covered : [];
       return {
         order: next,
-        covered: goingBack
-          ? []
-          : [...stillFull, current].filter((index) => index !== target),
-        // Going back, the new photograph is simply there under the old one.
-        // Going forward, a card that wraps to the end of the row must not
+        covered: [...stillFull, current].filter((index) => index !== target),
+        // A card that wraps from the end of the row to the front must not
         // travel across the section to get there.
-        // Going back several at once, the old one does not glide to the far end.
-        jumps: goingBack
-          ? [
-              target,
-              ...stillFull,
-              ...(next.indexOf(current) > 1 ? [current] : []),
-              ...next.filter(
-                (index, place) =>
-                  index !== current && place < move.order.indexOf(index),
-              ),
-            ]
-          : next.filter((index, place) => place > move.order.indexOf(index)),
-        back: goingBack,
+        jumps: next.filter((index, place) => place > move.order.indexOf(index)),
         moving: true,
       };
     });
-  });
+  }
 
   return (
     <section
-      ref={track}
+      ref={sectionRef}
       aria-labelledby="work-title"
-      style={
-        several && !still
-          ? { minHeight: `${Math.max(240, slides.length * 65)}svh` }
-          : undefined
-      }
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+      }}
       id="projects"
       data-nav-dark
       data-nav-clear
       data-nav-section="/#projects"
       className="relative bg-petrol text-white"
     >
-      <div className="work-slider sticky top-0 isolate flex h-svh min-h-[max(100svh,46rem)] flex-col overflow-clip bg-petrol lg:min-h-[max(100svh,40rem)]">
-        {/* Photographs. Scroll grows each waiting card to fill the section. */}
+      <div className="work-slider isolate flex h-svh min-h-[max(100svh,46rem)] flex-col overflow-clip bg-petrol lg:min-h-[max(100svh,40rem)]">
+        {/* Photographs. The timer grows each waiting card to fill the section. */}
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           {slides.map(({ slug, image, label, lines }, index) => {
             const place = order.indexOf(index);
@@ -162,7 +139,7 @@ export function ProjectShowcase() {
                 key={slug}
                 className="work-slide"
                 data-full={full || undefined}
-                data-under={under || (place === 0 && back && moving) || undefined}
+                data-under={under || undefined}
                 data-jump={jump || undefined}
                 style={{ "--slot": Math.max(0, place - 1) } as CSSProperties}
               >
@@ -224,7 +201,7 @@ export function ProjectShowcase() {
         </div>
 
         <div
-          aria-live={still ? "polite" : "off"}
+          aria-live="polite"
           className="shell pointer-events-none relative z-10 mt-auto pt-10 pb-[calc(var(--card-bottom)+var(--card-h)+2rem)] lg:pb-[var(--card-bottom)]"
         >
           <div key={slide.slug} className="lg:w-[46%]">
@@ -272,7 +249,11 @@ export function ProjectShowcase() {
           </div>
         </div>
 
-        {/* Bottom scroll progress bar */}
+        {/*
+          Bottom auto-advance progress bar. Its fill is a CSS animation
+          (.work-timer in globals.css, 6.5s by default); reaching the end
+          calls advance(). Edit that duration to change the slide interval.
+        */}
         <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10">
           <div className="shell">
             {several && (
@@ -281,10 +262,14 @@ export function ProjectShowcase() {
                   aria-hidden="true"
                   className="h-0.5 flex-1 overflow-hidden bg-white/25"
                 >
-                  <motion.div
-                    className="h-full origin-left bg-sage"
-                    style={{ scaleX: smoothProgress }}
-                  />
+                  {!still && (
+                    <div
+                      key={active}
+                      data-paused={timerPaused || undefined}
+                      onAnimationEnd={advance}
+                      className="work-timer h-full origin-left bg-sage"
+                    />
+                  )}
                 </div>
                 <p className="mr-16 font-display text-2xl font-semibold tabular-nums lg:mr-20 lg:text-3xl">
                   <span className="sr-only">Slide </span>
