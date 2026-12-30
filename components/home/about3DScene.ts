@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import backdropImage from "@/public/images/dusk-ridges.webp";
+import { scrollRest } from "@/lib/scrollRest";
 import { createPavilion, type Finish } from "./pavilion";
 
 /**
@@ -78,10 +79,16 @@ const waterShader = {
     }`,
 };
 
-export function createAbout3DScene(
+/** Lets the browser scroll and paint between set-up steps. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/** Shortest gap between frames: the model turns slowly, so 30 a second is plenty. */
+const FRAME_MS = 28;
+
+export async function createAbout3DScene(
   canvas: HTMLCanvasElement,
   { still }: { still: boolean },
-): About3DScene {
+): Promise<About3DScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   let pixelRatio = Math.min(window.devicePixelRatio, 1.5);
   renderer.setPixelRatio(pixelRatio);
@@ -101,12 +108,14 @@ export function createAbout3DScene(
   scene.background = new THREE.Color(0x15161a);
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 120);
 
+  await breathe();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
   scene.environment = keep(pmrem.fromScene(room, 0.04)).texture;
   scene.environmentIntensity = 0.22;
   room.dispose();
   pmrem.dispose();
+  await breathe();
 
   // Low evening sun, with cooler light from the sky.
   const sun = new THREE.DirectionalLight(0xffdfba, 3.1);
@@ -244,6 +253,7 @@ export function createAbout3DScene(
   );
 
   const pavilion = createPavilion();
+  await breathe();
   const starts: number[] = [];
   const ends: number[] = [];
   const range = { min: Infinity, max: -Infinity };
@@ -274,6 +284,7 @@ export function createAbout3DScene(
     mesh.receiveShadow = opaque;
     mesh.customDepthMaterial = depth;
     scene.add(mesh);
+    await breathe();
   }
   // Room for the glow to clear the building at both ends.
   range.min -= 0.6;
@@ -418,8 +429,10 @@ export function createAbout3DScene(
   scene.add(backdrop);
   const backdropReady = new THREE.TextureLoader()
     .loadAsync(backdropImage.src)
-    .then((texture) => {
+    .then(async (texture) => {
       keep(texture);
+      // Unpacked off the main thread, so sending it to the card is quick.
+      await texture.image.decode();
       if (disposed) return texture.dispose();
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.wrapS = THREE.RepeatWrapping;
@@ -493,7 +506,7 @@ export function createAbout3DScene(
   function adapt(seconds: number) {
     slowTime += seconds;
     if (++measured < 50) return;
-    if (slowTime / measured > 1 / 40 && pixelRatio > 0.75) {
+    if (slowTime / measured > 1 / 24 && pixelRatio > 0.75) {
       pixelRatio = Math.max(0.75, pixelRatio * 0.8);
       renderer.setPixelRatio(pixelRatio);
     }
@@ -501,6 +514,12 @@ export function createAbout3DScene(
   }
 
   function tick(now: number) {
+    // Full speed only while a visitor is turning the model.
+    const turning = Math.abs(yawTo - yaw) + Math.abs(pitchTo - pitch) > 0.002;
+    if (!turning && now - last < FRAME_MS) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const passed = (now - last) / 1000;
     last = now;
     if (passed < 0.25) adapt(passed);
@@ -540,8 +559,36 @@ export function createAbout3DScene(
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
 
+  /**
+   * Prepares every shader in the background, one object at a time. The water's
+   * reflection and the shadows need versions of their own; without this they
+   * would be built during the first frame and freeze the page.
+   */
+  async function prepare() {
+    const mirror = water.getRenderTarget();
+    const caster = new THREE.Mesh(gridGeometry, depth);
+    depth.side = THREE.DoubleSide;
+    const objects = scene.children.filter((child) => "isMesh" in child || "isLine" in child);
+    for (const target of [null, mirror]) {
+      const compiling: Promise<unknown>[] = [];
+      for (const object of target ? [...objects, caster] : objects) {
+        if (disposed) return;
+        if (target && object === water) continue;
+        renderer.setRenderTarget(target);
+        compiling.push(renderer.compileAsync(object, camera, scene));
+        renderer.setRenderTarget(null);
+        await breathe();
+      }
+      await Promise.all(compiling);
+    }
+    await scrollRest(1500);
+    if (disposed || !backdropMaterial.map) return;
+    renderer.initTexture(backdropMaterial.map);
+    await scrollRest(1000);
+  }
+
   const ready = backdropReady
-    .then(() => (disposed ? undefined : renderer.compileAsync(scene, camera)))
+    .then(prepare)
     .then(() => {
       if (disposed) return;
       compiled = true;
